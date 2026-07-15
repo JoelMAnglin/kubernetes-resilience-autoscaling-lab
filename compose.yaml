@@ -1,0 +1,22 @@
+services:
+  backend:
+    build: .
+    image: kubernetes-resilience-autoscaling-lab:local
+    command: ["uvicorn", "resilience_lab.backend:app", "--host", "0.0.0.0", "--port", "8080", "--no-access-log"]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+  gateway:
+    build: .
+    image: kubernetes-resilience-autoscaling-lab:local
+    environment:
+      BACKEND_URL: http://backend:8080/work
+      BACKEND_MAX_ATTEMPTS: "3"
+    ports: ["18090:8080"]
+    depends_on: [backend]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+

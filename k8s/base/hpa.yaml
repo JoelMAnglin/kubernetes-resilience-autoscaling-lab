@@ -1,0 +1,50 @@
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: resilience-gateway
+  namespace: resilience-lab
+spec:
+  scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: resilience-gateway}
+  minReplicas: 2
+  maxReplicas: 5
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      policies:
+        - {type: Percent, value: 100, periodSeconds: 15}
+    scaleDown:
+      stabilizationWindowSeconds: 90
+      policies:
+        - {type: Pods, value: 1, periodSeconds: 30}
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target: {type: Utilization, averageUtilization: 55}
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: resilient-backend
+  namespace: resilience-lab
+spec:
+  scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: resilient-backend}
+  minReplicas: 3
+  maxReplicas: 10
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      selectPolicy: Max
+      policies:
+        - {type: Percent, value: 100, periodSeconds: 15}
+        - {type: Pods, value: 3, periodSeconds: 15}
+    scaleDown:
+      stabilizationWindowSeconds: 120
+      policies:
+        - {type: Percent, value: 25, periodSeconds: 30}
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target: {type: Utilization, averageUtilization: 50}
+

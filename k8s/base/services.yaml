@@ -1,0 +1,24 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: resilience-gateway
+  namespace: resilience-lab
+  labels:
+    app.kubernetes.io/name: resilience-gateway
+spec:
+  selector: {app.kubernetes.io/name: resilience-gateway}
+  ports:
+    - {name: http, port: 80, targetPort: http}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: resilient-backend
+  namespace: resilience-lab
+  labels:
+    app.kubernetes.io/name: resilient-backend
+spec:
+  selector: {app.kubernetes.io/name: resilient-backend}
+  ports:
+    - {name: http, port: 80, targetPort: http}
+
